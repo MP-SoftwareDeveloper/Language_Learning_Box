@@ -30,6 +30,7 @@ There is **no LICENSE file and no "open-source licences" screen in the app yet**
 | L-13 | 🟡 | `data/tessdata/` has `eng` and `swe` besides `deu`, but `3rdparty/README.md` lists only `deu` | Update the README; all three are Apache-2.0 (tessdata_fast) |
 | L-14 | 🟡 | Name "Learning Box" is generic; there may be other apps/marks with it | Search Google Play, EUIPO and PRV (Sweden) before launch |
 | L-15 | 🟡 | `assets/home_bg.jpg` (cyber-cloud stock illustration) is in the repo but not used or packaged | Delete it (it looks like a stock vector) |
+| L-16 | 🟠 | Word pronunciations are human recordings from Wikimedia Commons (`De-<word>.ogg`, `src/speaker.cpp`): **CC BY-SA 3.0 / 4.0** (some files other licences), speaker credit required | Add the credit (section 6) in the app; recordings are cached per word only, not bulk-copied |
 
 ---
 
@@ -70,6 +71,7 @@ Decision for you: **(a)** release the app source (GPL/LGPL-compatible), **(b)** 
 | Azure Translator / Azure AI Vision | optional, user's own key | Microsoft's terms apply to the key owner (free tier 2 M characters/month) | ✅ fine, user's own account |
 | Tatoeba `api.tatoeba.org` | example sentences | Text: **CC BY 2.0 FR** – you must name Tatoeba and link `https://tatoeba.org`, and say the data is CC-BY 2.0 FR | 🟠 L-5 |
 | Wiktionary `*.wiktionary.org` | article, plural, forms | **CC BY-SA 4.0** (+ GFDL) – credit + share-alike for adapted text | 🟠 L-6 |
+| Wikimedia Commons `commons.wikimedia.org` / `upload.wikimedia.org` | word pronunciation recordings (`De-<word>.ogg`) | **CC BY-SA 3.0 / 4.0** per file; author named on the file page (e.g. joni, Kampy, Jeuwre) | 🟠 L-16 |
 | Google Drive / GitHub raw links (import) | user-supplied links | the user's own responsibility | ✅ |
 
 Notes:
@@ -101,6 +103,7 @@ LearningBox uses these open-source components:
 
 Example sentences come from Tatoeba (https://tatoeba.org), licensed CC BY 2.0 FR.
 Word forms (articles, plurals) come from Wiktionary (https://www.wiktionary.org), licensed CC BY-SA 4.0.
+Word pronunciations are recordings from Wikimedia Commons (https://commons.wikimedia.org), by Wiktionary contributors, licensed CC BY-SA 3.0 / 4.0; the speaker of each recording is named on its file page (File:De-<word>.ogg).
 Translations may come from MyMemory (https://mymemory.translated.net) and Microsoft Azure Translator (your own key).
 Icons: <fill in after L-7>.
 ```

@@ -7,6 +7,10 @@
 
 class QQmlEngine;
 class QJSEngine;
+class QMediaPlayer;
+class QAudioOutput;
+class QNetworkAccessManager;
+class QNetworkReply;
 
 // Thin wrapper over QTextToSpeech. On Android this drives the system TTS engine
 // (Google TTS etc.) through Qt's own plugin, so no project Java is required.
@@ -67,4 +71,20 @@ private:
     int m_utterance = 0;
     QString m_pendingText;
     QString m_pendingTag;
+
+    // Single German words are played from a human recording (Wikimedia Commons "De-<word>.ogg", CC BY-SA),
+    // because the phone's computer voice mispronounces short words such as "wir". No recording (or no
+    // connection) = the computer voice speaks as before. Recordings are cached; words without one are remembered.
+    static QString recordingWord(const QString &text, const QString &languageTag);
+    void speakRecording(int id, const QString &word, const QString &text, const QString &tag);
+    void playRecordingFile(int id, const QString &path, const QString &text, const QString &tag);
+    void fallbackToVoice(int id, const QString &text, const QString &tag);
+    QString audioDir() const;
+    QNetworkAccessManager *m_nam = nullptr;
+    QPointer<QNetworkReply> m_audioReply;
+    QMediaPlayer *m_player = nullptr;
+    QAudioOutput *m_audioOut = nullptr;
+    int m_lookupId = 0; // the utterance whose recording is being fetched (0 = none)
+    int m_playingId = 0; // the utterance the player plays
+    QString m_playText, m_playTag;
 };
