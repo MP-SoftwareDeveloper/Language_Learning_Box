@@ -3,6 +3,10 @@
 
 #include <QSettings>
 #include <QAudioOutput>
+#include <QCryptographicHash>
+#include <QDateTime>
+#include <QFileInfo>
+#include "appmode.h"
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -40,6 +44,9 @@ Speaker::Speaker(QObject *parent)
     });
     if (m_tts->state() == QTextToSpeech::Ready)
         onEngineState(QTextToSpeech::Ready);
+    QSettings settings;
+    m_cloudKey = settings.value(QStringLiteral("speech/azureKey")).toString().trimmed();
+    m_cloudRegion = settings.value(QStringLiteral("speech/azureRegion")).toString().trimmed().toLower();
     // Another learning box may learn another language: voiceAvailable / voiceName change.
     connect(CardStore::instance(), &CardStore::changed, this, &Speaker::stateChanged);
 }
@@ -146,6 +153,12 @@ int Speaker::speak(const QString &text, const QString &languageTag)
         emit stateChanged();
         return id;
     }
+    const QString effective = languageTag.isEmpty() ? learningTag() : languageTag;
+    if (cloudUsable(effective)) {
+        speakCloud(id, t, effective);
+        emit stateChanged();
+        return id;
+    }
     if (m_player)
         m_player->stop();
     if (m_audioReply)
@@ -208,6 +221,16 @@ QString Speaker::audioDir() const
 }
 
 void Speaker::fallbackToVoice(int id, const QString &text, const QString &tag)
+{
+    if (id != m_utterance || m_lookupId != id)
+        return;
+    if (cloudUsable(tag.isEmpty() ? learningTag() : tag))
+        speakCloud(id, text, tag.isEmpty() ? learningTag() : tag);
+    else
+        systemVoice(id, text, tag);
+}
+
+void Speaker::systemVoice(int id, const QString &text, const QString &tag)
 {
     if (id != m_utterance || m_lookupId != id)
         return; // something newer started, or the user pressed stop
@@ -348,8 +371,8 @@ void Speaker::playRecordingFile(int id, const QString &path, const QString &text
             const int id = m_playingId;
             m_playingId = 0;
             if (id != 0 && id == m_utterance) {
-                m_lookupId = id; // let fallbackToVoice() accept it
-                fallbackToVoice(id, m_playText, m_playTag);
+                m_lookupId = id; // let systemVoice() accept it
+                systemVoice(id, m_playText, m_playTag);
             }
         });
     }
@@ -361,4 +384,145 @@ void Speaker::playRecordingFile(int id, const QString &path, const QString &text
     m_player->setSource(QUrl::fromLocalFile(path));
     m_player->play();
     emit stateChanged();
+}
+
+// ---- Azure neural voice (optional, own key) -----------------------------------------------------------
+
+static QString cloudVoiceName(const QString &tag)
+{
+    if (tag.startsWith(QLatin1String("de")))
+        return QStringLiteral("de-DE-KatjaNeural");
+    if (tag.startsWith(QLatin1String("en")))
+        return QStringLiteral("en-US-JennyNeural");
+    if (tag.startsWith(QLatin1String("sv")))
+        return QStringLiteral("sv-SE-SofieNeural");
+    return {}; // e.g. Persian: the phone's voice
+}
+
+void Speaker::setCloudKey(const QString &key)
+{
+    const QString k = key.trimmed();
+    if (k == m_cloudKey)
+        return;
+    m_cloudKey = k;
+    m_cloudBlockedUntil = 0;
+    QSettings().setValue(QStringLiteral("speech/azureKey"), k);
+    emit cloudChanged();
+}
+
+void Speaker::setCloudRegion(const QString &region)
+{
+    const QString r = region.trimmed().toLower();
+    if (r == m_cloudRegion)
+        return;
+    m_cloudRegion = r;
+    m_cloudBlockedUntil = 0;
+    QSettings().setValue(QStringLiteral("speech/azureRegion"), r);
+    emit cloudChanged();
+}
+
+bool Speaker::cloudUsable(const QString &tag) const
+{
+    return cloudConfigured() && AppMode::instance()->full() && !cloudVoiceName(tag).isEmpty()
+        && QDateTime::currentSecsSinceEpoch() >= m_cloudBlockedUntil;
+}
+
+void Speaker::synthesize(const QString &text, const QString &tag, std::function<void(const QString &, const QString &)> done)
+{
+    const QString voice = cloudVoiceName(tag);
+    const QString dir = audioDir() + QStringLiteral("/tts");
+    QDir().mkpath(dir);
+    const QString path = dir + QLatin1Char('/')
+        + QString::fromLatin1(QCryptographicHash::hash((voice + QLatin1Char('|') + text).toUtf8(), QCryptographicHash::Sha1).toHex())
+        + QStringLiteral(".mp3");
+    if (QFileInfo(path).size() > 200) { // said before: no network needed
+        done(path, QString());
+        return;
+    }
+    if (!m_nam) {
+        m_nam = new QNetworkAccessManager(this);
+        m_nam->setTransferTimeout(6000);
+    }
+    const QString lang = voice.left(5);
+    const QByteArray ssml = "<speak version='1.0' xml:lang='" + lang.toUtf8() + "'><voice xml:lang='" + lang.toUtf8()
+        + "' name='" + voice.toUtf8() + "'>" + text.toHtmlEscaped().toUtf8() + "</voice></speak>";
+    QNetworkRequest req(QUrl(QStringLiteral("https://%1.tts.speech.microsoft.com/cognitiveservices/v1").arg(m_cloudRegion)));
+    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/ssml+xml"));
+    req.setRawHeader("Ocp-Apim-Subscription-Key", m_cloudKey.toUtf8());
+    req.setRawHeader("X-Microsoft-OutputFormat", "audio-24khz-48kbitrate-mono-mp3");
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("LearningBox (Qt)"));
+    QNetworkReply *reply = m_nam->post(req, ssml);
+    m_audioReply = reply;
+    connect(reply, &QNetworkReply::finished, this, [=, this] {
+        reply->deleteLater();
+        const QByteArray data = reply->readAll();
+        const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->error() != QNetworkReply::NoError || data.size() < 200) {
+            QString message = reply->errorString();
+            if (http == 401 || http == 403)
+                message = tr("The key or the region is wrong (HTTP %1).").arg(http);
+            else if (http == 429)
+                message = tr("The free quota is used up or too many requests (HTTP 429).");
+            if (http == 401 || http == 403 || http == 429)
+                m_cloudBlockedUntil = QDateTime::currentSecsSinceEpoch() + 600; // the phone's voice for 10 minutes
+            qInfo().noquote() << "LB-voice failed:" << message;
+            done(QString(), message);
+            return;
+        }
+        QFile f(path);
+        if (!f.open(QIODevice::WriteOnly) || f.write(data) != data.size()) {
+            done(QString(), tr("Cannot save the audio file."));
+            return;
+        }
+        f.close();
+        qInfo().noquote() << "LB-voice saved" << data.size() << "bytes for" << text.left(40);
+        const auto files = QDir(dir).entryInfoList(QDir::Files, QDir::Time); // newest first: keep 300
+        for (qsizetype i = 300; i < files.size(); ++i)
+            QFile::remove(files.at(i).absoluteFilePath());
+        done(path, QString());
+    });
+}
+
+void Speaker::speakCloud(int id, const QString &text, const QString &tag)
+{
+    m_tts->stop();
+    if (m_player)
+        m_player->stop();
+    if (m_audioReply)
+        m_audioReply->abort();
+    m_lookupId = id;
+    synthesize(text, tag, [this, id, text, tag](const QString &path, const QString &) {
+        if (id != m_lookupId)
+            return; // stopped or replaced
+        if (path.isEmpty())
+            systemVoice(id, text, tag);
+        else
+            playRecordingFile(id, path, text, tag);
+    });
+}
+
+void Speaker::testCloud()
+{
+    if (m_cloudTesting)
+        return;
+    if (!cloudConfigured()) {
+        emit cloudTested(false, tr("Enter the key and the region first (Azure portal \u2192 your Speech resource \u2192 Keys and Endpoint)."));
+        return;
+    }
+    m_cloudTesting = true;
+    emit cloudChanged();
+    m_cloudBlockedUntil = 0;
+    const int id = ++m_utterance;
+    m_lookupId = id;
+    synthesize(QStringLiteral("Hallo, das ist ein Test."), QStringLiteral("de-DE"), [this, id](const QString &path, const QString &error) {
+        m_cloudTesting = false;
+        emit cloudChanged();
+        if (path.isEmpty()) {
+            m_lookupId = 0;
+            emit cloudTested(false, error);
+            return;
+        }
+        emit cloudTested(true, tr("The key works. You should hear a German sentence."));
+        playRecordingFile(id, path, QString(), QString());
+    });
 }

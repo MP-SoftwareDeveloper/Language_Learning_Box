@@ -48,6 +48,9 @@ Page {
             "azure": "Azure Translator (optional)",
             "azureHint": "With your own free Azure key, translations go through Azure first (2 million characters a month; after that Azure refuses and nothing is charged). Without a key, Google and MyMemory are used as before.",
             "azureOn": "Azure is used first; Google and MyMemory are the fallback.",
+            "voice": "Azure voice (optional)",
+            "voiceHint": "With your own free Azure Speech key (F0: 500,000 characters a month, never charged), words and sentences are read by a natural neural voice. Sentences you heard are saved, so repeating them costs nothing and works offline. Without a key the phone's voice is used.",
+            "voiceOn": "The Azure voice is used; the phone's voice is the fallback.",
             "keyboard": "Keyboard",
             "germanKeys": "German / Swedish letter keys (ä ö ü ß · å ä ö)",
             "germanKeysHint": "Shows ä ö ü ß (German) or å ä ö (Swedish) under the text box while you type, for phone keyboards that do not have them.",
@@ -88,6 +91,9 @@ Page {
             "azure": "Azure Translator (اختیاری)",
             "azureHint": "اگر کلید رایگان Azure خودتان را وارد کنید، ترجمه‌ها ابتدا با Azure انجام می‌شوند (۲ میلیون نویسه در ماه؛ پس از آن Azure نمی‌پذیرد و هزینه‌ای گرفته نمی‌شود). بدون کلید، مثل قبل از Google و MyMemory استفاده می‌شود.",
             "azureOn": "ابتدا از Azure استفاده می‌شود؛ Google و MyMemory جایگزین هستند.",
+            "voice": "صدای Azure (اختیاری)",
+            "voiceHint": "با کلید رایگان Azure Speech خودتان (F0: ۵۰۰٬۰۰۰ نویسه در ماه، هیچ هزینه‌ای دریافت نمی‌شود)، واژه‌ها و جمله‌ها با صدای طبیعی عصبی خوانده می‌شوند. جمله‌های شنیده‌شده ذخیره می‌شوند، پس تکرارشان هزینه‌ای ندارد و بدون اینترنت هم کار می‌کند. بدون کلید، صدای خود گوشی استفاده می‌شود.",
+            "voiceOn": "از صدای Azure استفاده می‌شود؛ صدای گوشی جایگزین است.",
             "keyboard": "صفحه‌کلید",
             "germanKeys": "کلیدهای حروف آلمانی و سوئدی (ä ö ü ß · å ä ö)",
             "germanKeysHint": "هنگام تایپ، ä ö ü ß (آلمانی) یا å ä ö (سوئدی) را زیر کادر متن نشان می‌دهد؛ برای صفحه‌کلیدهایی که این حروف را ندارند.",
@@ -128,6 +134,9 @@ Page {
             "azure": "Azure Translator (optional)",
             "azureHint": "Mit deinem eigenen kostenlosen Azure-Schlüssel wird zuerst Azure verwendet (2 Millionen Zeichen pro Monat; danach lehnt Azure ab, es entstehen keine Kosten). Ohne Schlüssel werden Google und MyMemory wie bisher verwendet.",
             "azureOn": "Azure wird zuerst verwendet; Google und MyMemory sind der Ersatz.",
+            "voice": "Azure-Stimme (optional)",
+            "voiceHint": "Mit deinem eigenen kostenlosen Azure-Speech-Schlüssel (F0: 500.000 Zeichen pro Monat, es entstehen keine Kosten) werden Wörter und Sätze mit einer natürlichen neuronalen Stimme gelesen. Gehörte Sätze werden gespeichert, Wiederholen kostet nichts und geht auch offline. Ohne Schlüssel wird die Stimme des Telefons verwendet.",
+            "voiceOn": "Die Azure-Stimme wird verwendet; die Stimme des Telefons ist der Ersatz.",
             "keyboard": "Tastatur",
             "germanKeys": "Tasten für deutsche / schwedische Buchstaben (ä ö ü ß · å ä ö)",
             "germanKeysHint": "Zeigt ä ö ü ß (Deutsch) oder å ä ö (Schwedisch) unter dem Textfeld, wenn du tippst – für Handy-Tastaturen ohne diese Buchstaben.",
@@ -168,6 +177,9 @@ Page {
             "azure": "Azure Translator (valfritt)",
             "azureHint": "Med din egen gratis Azure-nyckel går översättningarna först via Azure (2 miljoner tecken i månaden; därefter vägrar Azure och inget debiteras). Utan nyckel används Google och MyMemory som förut.",
             "azureOn": "Azure används först; Google och MyMemory är reserv.",
+            "voice": "Azure-röst (valfritt)",
+            "voiceHint": "Med din egen gratis Azure Speech-nyckel (F0: 500 000 tecken i månaden, inget debiteras) läses ord och meningar upp av en naturlig neural röst. Hörda meningar sparas, så att upprepa dem kostar inget och fungerar offline. Utan nyckel används telefonens röst.",
+            "voiceOn": "Azure-rösten används; telefonens röst är reserv.",
             "keyboard": "Tangentbord",
             "germanKeys": "Tangenter för tyska / svenska bokstäver (ä ö ü ß · å ä ö)",
             "germanKeysHint": "Visar ä ö ü ß (tyska) eller å ä ö (svenska) under textfältet medan du skriver, för mobiltangentbord som saknar dem.",
@@ -469,6 +481,101 @@ Page {
                     function onAzureTested(ok, message) {
                         azureResult.ok = ok
                         azureResult.text = (ok ? "\u2713 " : "\u2717 ") + message
+                    }
+                }
+            }
+
+            // ---------- Azure voice (optional Speech key) ----------
+            Label {
+                textFormat: Text.PlainText
+                Layout.leftMargin: 16
+                Layout.topMargin: 12
+                visible: AppMode.full
+                text: page.tr2("voice")
+                font.pixelSize: 16
+                font.bold: true
+            }
+            Label {
+                textFormat: Text.PlainText
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                visible: AppMode.full
+                horizontalAlignment: page.hAlign
+                text: Speaker.cloudConfigured ? page.tr2("voiceOn") : page.tr2("voiceHint")
+            }
+            RowLayout {
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.fillWidth: true
+                visible: AppMode.full
+                TextField {
+                    id: voiceKeyField
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("Key (KEY 1)")
+                    text: Speaker.cloudKey
+                    echoMode: showVoiceKey.checked ? TextInput.Normal : TextInput.Password
+                    inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase | Qt.ImhSensitiveData
+                    onEditingFinished: Speaker.cloudKey = text
+                }
+                ToolButton {
+                    id: showVoiceKey
+                    checkable: true
+                    text: checked ? "\u25CE" : "\u25C9"
+                    ToolTip.visible: pressed
+                    ToolTip.text: checked ? qsTr("Hide key") : qsTr("Show key")
+                }
+            }
+            TextField {
+                id: voiceRegionField
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                visible: AppMode.full
+                placeholderText: qsTr("Location / region, e.g. swedencentral")
+                text: Speaker.cloudRegion
+                inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase | Qt.ImhLatinOnly
+                onEditingFinished: Speaker.cloudRegion = text
+            }
+            Flow {
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.fillWidth: true
+                visible: AppMode.full
+                spacing: 8
+                Button {
+                    text: Speaker.cloudTesting ? qsTr("Testing\u2026") : page.tr2("test")
+                    enabled: !Speaker.cloudTesting && voiceKeyField.text.trim() !== "" && voiceRegionField.text.trim() !== ""
+                    onClicked: {
+                        Speaker.cloudKey = voiceKeyField.text
+                        Speaker.cloudRegion = voiceRegionField.text
+                        voiceResult.text = ""
+                        Speaker.testCloud()
+                    }
+                }
+                Button {
+                    flat: true
+                    text: page.tr2("howKey")
+                    onClicked: Qt.openUrlExternally("https://portal.azure.com/#create/Microsoft.CognitiveServicesSpeechServices")
+                }
+            }
+            Label {
+                textFormat: Text.PlainText
+                id: voiceResult
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.fillWidth: true
+                visible: AppMode.full && text !== ""
+                wrapMode: Text.WordWrap
+                property bool ok: false
+                color: ok ? Material.color(Material.Green) : Material.color(Material.Red)
+                Connections {
+                    target: Speaker
+                    function onCloudTested(ok, message) {
+                        voiceResult.ok = ok
+                        voiceResult.text = (ok ? "\u2713 " : "\u2717 ") + message
                     }
                 }
             }
