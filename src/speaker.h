@@ -2,7 +2,6 @@
 
 #include <QObject>
 #include <QPointer>
-#include <functional>
 #include <QTextToSpeech>
 #include <QtQml/qqmlregistration.h>
 
@@ -31,11 +30,8 @@ class Speaker : public QObject
     Q_PROPERTY(bool voiceAvailable READ voiceAvailable NOTIFY stateChanged)
     Q_PROPERTY(QString voiceName READ voiceName NOTIFY stateChanged) // "German" / "American English"
     Q_PROPERTY(QString errorString READ errorString NOTIFY stateChanged)
-    // Optional Azure neural voice (own free Speech key, F0 tier). Empty key = only the phone's voice.
-    Q_PROPERTY(QString cloudKey READ cloudKey WRITE setCloudKey NOTIFY cloudChanged)
-    Q_PROPERTY(QString cloudRegion READ cloudRegion WRITE setCloudRegion NOTIFY cloudChanged)
-    Q_PROPERTY(bool cloudConfigured READ cloudConfigured NOTIFY cloudChanged)
-    Q_PROPERTY(bool cloudTesting READ cloudTesting NOTIFY cloudChanged)
+    // The German voice chosen in Settings ("" = the phone's default).
+    Q_PROPERTY(QString germanVoice READ germanVoice WRITE setGermanVoice NOTIFY voicesChanged)
 
 public:
     static Speaker *create(QQmlEngine *, QJSEngine *);
@@ -49,14 +45,10 @@ public:
     // BCP-47 tag of the learning language: "de-DE", "en-US" or "sv-SE".
     static QString learningTag();
     QString errorString() const;
-    QString cloudKey() const { return m_cloudKey; }
-    void setCloudKey(const QString &key);
-    QString cloudRegion() const { return m_cloudRegion; }
-    void setCloudRegion(const QString &region);
-    bool cloudConfigured() const { return !m_cloudKey.isEmpty() && !m_cloudRegion.isEmpty(); }
-    bool cloudTesting() const { return m_cloudTesting; }
-    // Speaks a test sentence with the entered key; answers through cloudTested(ok, message).
-    Q_INVOKABLE void testCloud();
+    QString germanVoice() const { return m_germanVoice; }
+    void setGermanVoice(const QString &name);
+    // The voices the phone offers for German: [{name, label}], for the Settings list.
+    Q_INVOKABLE QVariantList germanVoices();
 
     // languageTag: BCP-47 such as "de-DE", "en-US" or "fa-IR"; empty = the language of the
     // selected learning box. Returns the utterance id, 0 if nothing is spoken (empty text or
@@ -68,8 +60,7 @@ public:
 
 signals:
     void stateChanged();
-    void cloudChanged();
-    void cloudTested(bool ok, const QString &message);
+    void voicesChanged();
 
 private:
     explicit Speaker(QObject *parent = nullptr);
@@ -94,15 +85,9 @@ private:
     static QString recordingWord(const QString &text, const QString &languageTag);
     void speakRecording(int id, const QString &word, const QString &text, const QString &tag);
     void playRecordingFile(int id, const QString &path, const QString &text, const QString &tag);
-    void fallbackToVoice(int id, const QString &text, const QString &tag); // Azure voice if set, else the phone's
-    void systemVoice(int id, const QString &text, const QString &tag);     // the phone's own voice
-    bool cloudUsable(const QString &tag) const;
-    void speakCloud(int id, const QString &text, const QString &tag);
-    // Azure neural speech as an mp3 file (cached by text); done(path, error) - path empty on failure.
-    void synthesize(const QString &text, const QString &tag, std::function<void(const QString &, const QString &)> done);
-    QString m_cloudKey, m_cloudRegion;
-    bool m_cloudTesting = false;
-    qint64 m_cloudBlockedUntil = 0; // wrong key / quota used up: the phone's voice for a while, no waiting
+    void fallbackToVoice(int id, const QString &text, const QString &tag); // the phone's own voice
+    void applyVoice(const QString &tag);
+    QString m_germanVoice;
     QString audioDir() const;
     QNetworkAccessManager *m_nam = nullptr;
     QPointer<QNetworkReply> m_audioReply;

@@ -69,7 +69,6 @@ Decision for you: **(a)** release the app source (GPL/LGPL-compatible), **(b)** 
 | Google `translate.googleapis.com/translate_a/single?client=gtx` | translations (fallback, **on by default**) | Not a public API. Google says it may suspend use on any suspected violation of its terms; the official route is Cloud Translation (paid, API key) | 🔴 L-4 |
 | MyMemory `api.mymemory.translated.net` | translation fallback | Free; anonymous limit 5 000 chars/day by IP; a request is max 500 bytes; terms forbid circumventing limits and reselling | 🟡 credit it |
 | Azure Translator / Azure AI Vision | optional, user's own key | Microsoft's terms apply to the key owner (free tier 2 M characters/month) | ✅ fine, user's own account |
-| Azure Speech (`*.tts.speech.microsoft.com`) | optional neural voice, user's own key | Microsoft's terms apply to the key owner (free tier F0: 500 000 characters/month); audio is cached on the phone only | ✅ fine, user's own account |
 | Tatoeba `api.tatoeba.org` | example sentences | Text: **CC BY 2.0 FR** – you must name Tatoeba and link `https://tatoeba.org`, and say the data is CC-BY 2.0 FR | 🟠 L-5 |
 | Wiktionary `*.wiktionary.org` | article, plural, forms | **CC BY-SA 4.0** (+ GFDL) – credit + share-alike for adapted text | 🟠 L-6 |
 | Wikimedia Commons `commons.wikimedia.org` / `upload.wikimedia.org` | word pronunciation recordings (`De-<word>.ogg`) | **CC BY-SA 3.0 / 4.0** per file; author named on the file page (e.g. joni, Kampy, Jeuwre) | 🟠 L-16 |
