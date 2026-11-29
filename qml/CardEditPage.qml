@@ -591,6 +591,7 @@ Page {
                 Label {
                     textFormat: Text.PlainText
                     Layout.fillWidth: true
+                    wrapMode: Text.WordWrap // wraps instead of running under the buttons
                     opacity: 0.7
                     text: page.original.box > 5 ? BoxNames.name(6)
                                                 : qsTr("%1 · reviewed %2×").arg(BoxNames.name(page.original.box)).arg(page.original.reviews)
