@@ -274,7 +274,7 @@ Qt Quick, Quick Controls 2, SQL, Concurrent, Network, **Qt Sensors** (optional: 
 (Maintenance Tool → Qt 6.11.x → Additional Libraries → Qt Speech / Qt Multimedia).
 
 ## Android
-- App icon: the LearningBox card box (Leitner box with the numbered cards, the Achaemenid standard on its side). Source
+- App icon: the LearningBox card box (a Leitner box with the numbered cards). Source
   `assets/icons/app_icon.png`; Android icons in `android/res/`: adaptive icon (`mipmap-anydpi-v26`: a blue gradient
   `ic_launcher_background` and the box as `ic_launcher_foreground`, inside the safe zone so it fits every launcher shape),
   `ic_launcher_round` and legacy `ic_launcher` (48–192 px, rounded corners). The manifest uses `@mipmap/ic_launcher` / `@mipmap/ic_launcher_round`.
