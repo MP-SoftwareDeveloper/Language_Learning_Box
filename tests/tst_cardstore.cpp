@@ -452,6 +452,49 @@ private slots:
         QVERIFY(s->removeCard(c));
     }
 
+    // Edit card: move or copy a word to another learning box
+    void moveAndCopyToOtherBox()
+    {
+        auto *s = CardStore::instance();
+        const int first = s->currentCollection();
+        const int other = s->createCollection(QStringLiteral("Other box"), QStringLiteral("de"));
+        const int id = s->addCard(QStringLiteral("Kopierwort"), QStringLiteral("copy word"), QStringLiteral("Ein Beispiel."));
+        QVERIFY(id >= 0);
+        QVERIFY(s->moveCard(id, 3));
+        QVERIFY(s->setFavorite(id, true));
+
+        // copy: a fresh card in the other box, the original stays
+        const int copy = s->copyToCollection(id, other);
+        QVERIFY(copy >= 0 && copy != id);
+        QCOMPARE(s->findByFrontIn(first, QStringLiteral("Kopierwort")), id);
+        QCOMPARE(s->findByFrontIn(other, QStringLiteral("Kopierwort")), copy);
+        QCOMPARE(s->card(copy).value(QStringLiteral("box")).toInt(), 1);
+        QCOMPARE(s->card(copy).value(QStringLiteral("back")).toString(), QStringLiteral("copy word"));
+        QCOMPARE(s->card(copy).value(QStringLiteral("example")).toString(), QStringLiteral("Ein Beispiel."));
+        QVERIFY(!s->isFavorite(copy));
+        QCOMPARE(s->card(id).value(QStringLiteral("box")).toInt(), 3);
+
+        // the other box has the word now: neither move nor copy again
+        QCOMPARE(s->copyToCollection(id, other), CardStore::kDuplicate);
+        QCOMPARE(s->moveToCollection(id, other), CardStore::kDuplicate);
+        // same box / unknown card or box
+        QCOMPARE(s->moveToCollection(id, first), -1);
+        QCOMPARE(s->copyToCollection(id, first), -1);
+        QCOMPARE(s->moveToCollection(id, 999999), -1);
+        QCOMPARE(s->moveToCollection(999999, other), -1);
+
+        // move: the same card (box 3, star) is in the other box and gone from this one
+        QVERIFY(s->removeCard(copy));
+        QCOMPARE(s->moveToCollection(id, other), id);
+        QCOMPARE(s->findByFrontIn(first, QStringLiteral("Kopierwort")), -1);
+        QCOMPARE(s->findByFrontIn(other, QStringLiteral("Kopierwort")), id);
+        QCOMPARE(s->card(id).value(QStringLiteral("box")).toInt(), 3);
+        QVERIFY(s->isFavorite(id));
+
+        QVERIFY(s->deleteCollection(other)); // its cards go with it
+        QCOMPARE(s->currentCollection(), first);
+    }
+
     void rejectsBrokenImage()
     {
         const QString path = QDir::temp().filePath(QStringLiteral("lb_not_an_image.jpg"));

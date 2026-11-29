@@ -235,6 +235,51 @@ Page {
         finishSave()
     }
 
+    // Move / copy to another learning box (see transfer): what is typed here is saved first, so the card that
+    // goes (or is copied) is the one shown. false when it cannot be saved.
+    function applyEdits() {
+        if (frontField.text.trim() === "" || duplicateId >= 0)
+            return false
+        const changed = cardFront.trim() !== (original.front ?? "").trim() || backField.text.trim() !== (original.back ?? "").trim()
+                        || exampleField.text.trim() !== (original.example ?? "").trim() || image !== (original.image ?? "")
+        if (changed) {
+            if (!CardStore.updateCard(cardId, cardFront, backField.text, exampleField.text, image))
+                return false
+            original = CardStore.card(cardId)
+        }
+        return true
+    }
+
+    // The other learning boxes of the box list (the hidden ones are not offered): [{id, label}]; a box of
+    // another language is marked with its code
+    readonly property var otherBoxes: CardStore.collections
+        .filter(b => b.id !== CardStore.currentCollection)
+        .map(b => ({ id: b.id,
+                     label: b.name + (b.language !== CardStore.learningLanguage ? "  (" + b.language.toUpperCase() + ")" : "") }))
+    property string transferError: ""
+    // Move the card to the chosen box (the editor closes: it is not in this box any more) or copy it there
+    function transfer(copy) {
+        const target = otherBoxes[targetBox.currentIndex]
+        if (!target)
+            return
+        transferError = ""
+        if (!applyEdits()) {
+            transferError = qsTr("Fix the word first: it is empty, or another card already has it.")
+            return
+        }
+        const r = copy ? CardStore.copyToCollection(cardId, target.id) : CardStore.moveToCollection(cardId, target.id)
+        if (r === -2) { // CardStore.kDuplicate
+            transferError = qsTr("“%1” already has this word.").arg(target.label)
+        } else if (r < 0) {
+            transferError = copy ? qsTr("The card could not be copied.") : qsTr("The card could not be moved.")
+        } else if (copy) {
+            savedHint.showText(qsTr("Copied to “%1”").arg(target.label))
+        } else {
+            saved = true
+            page.StackView.view.pop()
+        }
+    }
+
     // Overwrite the existing card with what is typed here. Its box and review history stay;
     // an empty field or no new picture keeps the existing value.
     function updateExisting() {
@@ -562,6 +607,64 @@ Page {
                     onClicked: confirmDelete.open()
                 }
             }
+            // Take the word to another learning box, or put a copy of it there (like the Box choice above)
+            RowLayout {
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.fillWidth: true
+                visible: !page.isNew && page.otherBoxes.length > 0
+                Label { textFormat: Text.PlainText; text: qsTr("Learning box") }
+                ComboBox {
+                    id: targetBox
+                    objectName: "targetBox"
+                    Layout.fillWidth: true
+                    model: page.otherBoxes
+                    textRole: "label"
+                    onActivated: page.transferError = ""
+                }
+            }
+            RowLayout {
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.fillWidth: true
+                visible: !page.isNew && page.otherBoxes.length > 0
+                spacing: 8
+                Button {
+                    Layout.fillWidth: true
+                    objectName: "moveButton"
+                    text: qsTr("Move to")
+                    enabled: frontField.text.trim().length > 0 && page.duplicateId < 0
+                    onClicked: page.transfer(false)
+                }
+                Button {
+                    Layout.fillWidth: true
+                    objectName: "copyButton"
+                    text: qsTr("Copy to")
+                    enabled: frontField.text.trim().length > 0 && page.duplicateId < 0
+                    onClicked: page.transfer(true)
+                }
+            }
+            Label {
+                textFormat: Text.PlainText
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.fillWidth: true
+                visible: page.transferError !== ""
+                wrapMode: Text.WordWrap
+                color: Material.color(Material.Orange)
+                text: page.transferError
+            }
+            Label {
+                textFormat: Text.PlainText
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.fillWidth: true
+                visible: !page.isNew && page.otherBoxes.length > 0
+                wrapMode: Text.WordWrap
+                opacity: 0.6
+                font.pixelSize: 12
+                text: qsTr("Move keeps the box, progress and star. Copy adds a new card in %1 and keeps this one.").arg(BoxNames.name(1))
+            }
             Item { Layout.preferredHeight: 16 }
         }
     }
@@ -663,7 +766,8 @@ Page {
 
     ToolTip {
         id: savedHint
-        function show(word) { text = qsTr("Saved: %1").arg(word); open() }
+        function show(word) { showText(qsTr("Saved: %1").arg(word)) }
+        function showText(t) { text = t; open() }
         timeout: 1500
         x: (parent.width - width) / 2
         y: parent.height - height - 24

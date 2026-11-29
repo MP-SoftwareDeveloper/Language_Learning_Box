@@ -110,6 +110,13 @@ public:
     // Manual move to another box (1..5, 6 = Learned), scheduled with that box's interval.
     // Review counts are kept; returns false if the card does not exist.
     Q_INVOKABLE bool moveCard(int id, int box);
+    // Another learning box (not the selected one need be): moveToCollection takes the card there with its box,
+    // review history and star; copyToCollection adds a fresh copy (Box 1, due now, same meaning, example, picture and
+    // origin) and keeps the original. Both return the card's id there (the same id for a move, the new one for a
+    // copy), kDuplicate when that box already has the word, -1 on any other error (no such card or box, same box).
+    static constexpr int kDuplicate = -2;
+    Q_INVOKABLE int moveToCollection(int id, int collection);
+    Q_INVOKABLE int copyToCollection(int id, int collection);
     // Cards in one box (1..5, 6 = Learned), due first: [{id, front, back, example, box, dueAt, image}]
     Q_INVOKABLE QVariantList cardsInBox(int box) const;
     Q_INVOKABLE QVariantMap card(int id) const;

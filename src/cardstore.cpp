@@ -554,6 +554,47 @@ bool CardStore::moveCard(int id, int box)
     return true;
 }
 
+int CardStore::moveToCollection(int id, int collection)
+{
+    const auto c = cardById(id);
+    if (!c || !collectionExists(collection))
+        return -1;
+    QSqlQuery cq(db());
+    cq.prepare(QStringLiteral("SELECT collection_id FROM cards WHERE id = ?"));
+    cq.addBindValue(id);
+    if (!cq.exec() || !cq.next() || cq.value(0).toInt() == collection)
+        return -1;
+    if (findByFrontIn(collection, c->front) >= 0)
+        return kDuplicate;
+    QSqlQuery q(db());
+    q.prepare(QStringLiteral("UPDATE cards SET collection_id = ?, updated_at = ? WHERE id = ?"));
+    q.addBindValue(collection);
+    q.addBindValue(nowSecs());
+    q.addBindValue(id);
+    if (!q.exec() || q.numRowsAffected() <= 0) {
+        fail(QStringLiteral("moveToCollection"), q.lastError().text());
+        return -1;
+    }
+    emit changed();
+    return id;
+}
+
+int CardStore::copyToCollection(int id, int collection)
+{
+    const auto c = cardById(id);
+    if (!c || !collectionExists(collection))
+        return -1;
+    QSqlQuery cq(db());
+    cq.prepare(QStringLiteral("SELECT collection_id FROM cards WHERE id = ?"));
+    cq.addBindValue(id);
+    if (!cq.exec() || !cq.next() || cq.value(0).toInt() == collection)
+        return -1;
+    if (findByFrontIn(collection, c->front) >= 0)
+        return kDuplicate;
+    // The picture file is shared by both cards (discardImage keeps a file that a card still uses)
+    return addCardInCollection(collection, c->front, c->back, c->example, c->deck, c->image);
+}
+
 QVariantList CardStore::cardsInBox(int box) const
 {
     QVariantList out;
