@@ -274,9 +274,10 @@ Qt Quick, Quick Controls 2, SQL, Concurrent, Network, **Qt Sensors** (optional: 
 (Maintenance Tool → Qt 6.11.x → Additional Libraries → Qt Speech / Qt Multimedia).
 
 ## Android
-- App icon: the Achaemenid *Shahbaz* standard. Source `assets/icons/app_icon.png`; Android icons in `android/res/`:
-  the full flag with its triangle border everywhere — adaptive icon (`mipmap-anydpi-v26`, flag at 58 dp so it fits every
-  launcher shape, on red `#AC0F0A`), `ic_launcher_round` and legacy `ic_launcher` (48–192 px, rounded corners). The manifest uses `@mipmap/ic_launcher` / `@mipmap/ic_launcher_round`.
+- App icon: the LearningBox card box (Leitner box with the numbered cards, the Achaemenid standard on its side). Source
+  `assets/icons/app_icon.png`; Android icons in `android/res/`: adaptive icon (`mipmap-anydpi-v26`: a blue gradient
+  `ic_launcher_background` and the box as `ic_launcher_foreground`, inside the safe zone so it fits every launcher shape),
+  `ic_launcher_round` and legacy `ic_launcher` (48–192 px, rounded corners). The manifest uses `@mipmap/ic_launcher` / `@mipmap/ic_launcher_round`.
 - `android/` was created by Qt Creator (Build Android APK → Create Templates). `AndroidManifest.xml` adds
   `<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>`,
   so QTextToSpeech can find the system TTS engine on Android 11+. **Keep that block** if you regenerate the templates.

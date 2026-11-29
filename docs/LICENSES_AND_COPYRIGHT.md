@@ -15,7 +15,7 @@ There is **no LICENSE file and no "open-source licences" screen in the app yet**
 
 | ID | Risk | Item | What to do |
 |---|---|---|---|
-| L-1 | 🔴 | `assets/icons/app_icon.png` = the Standard of Cyrus the Great, 554×554 px, looks like a web image; the launcher icons in `android/res/mipmap-*` come from it | Know the source and its licence, or redraw it yourself (a simple vector redraw of an ancient design is fine) |
+| L-1 | 🟠 | `assets/icons/app_icon.png` (and the launcher icons in `android/res/mipmap-*`) was replaced on 2026-11-29 by a new picture of the LearningBox card box. It is generated artwork, and it still shows the Standard of Cyrus motif on the side of the box | Keep the terms of the tool that made the picture (commercial use allowed?); for the standard motif know its source, or redraw it yourself as a simple vector |
 | L-2 | 🔴 | `assets/home_bg.png` = photo of a Persepolis relief (600×900, stock-site preview size) | Use your own photo, or a photo whose licence allows commercial use (Wikimedia Commons CC0 / CC BY with credit) |
 | L-3 | 🔴 | `assets/maziar.jpg` (shown in Settings) = a signboard **mock-up** "designed by Maziar" with stock plants and an office render | Written permission from Maziar for the logo; do not ship the mock-up (stock content you cannot clear) – show only the logo |
 | L-4 | 🔴 | `translate.googleapis.com/translate_a/single?client=gtx` (`src/translation/googletranslate.cpp`) is Google's **undocumented web endpoint**, not the Cloud Translation API | Remove it, or replace it with the official Cloud Translation API using the user's own key (like Azure). Do not ship it on by default |
