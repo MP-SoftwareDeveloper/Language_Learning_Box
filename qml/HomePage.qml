@@ -13,7 +13,7 @@ Page {
     title: qsTr("Learning Box")
 
     // Picture behind the whole page; the veil keeps the text readable (0 = picture only, 1 = plain colour)
-    readonly property real backgroundVeil: 0.45
+    readonly property real backgroundVeil: ThemePrefs.dark ? 0.75 : 0.45
     background: Item {
         Image {
             anchors.fill: parent

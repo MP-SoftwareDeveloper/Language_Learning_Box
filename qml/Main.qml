@@ -12,7 +12,7 @@ ApplicationWindow {
     visible: true
     title: qsTr("Learning Box")
 
-    Material.theme: Material.System
+    Material.theme: ThemePrefs.dark ? Material.Dark : Material.Light
     Material.accent: Material.Teal
     Material.primary: Material.Teal
 

@@ -20,6 +20,11 @@ Page {
     readonly property var tx: ({
         "en": {
             "lang": "Language of the explanations",
+            "theme": "Theme",
+            "themeSystem": "Light",
+            "themeSystemHint": "The normal light look.",
+            "themeDark": "Dark",
+            "themeDarkHint": "A dark look that is easier on the eyes at night.",
             "app": "App",
             "simple": "Simple",
             "simpleHint": "Leitner flashcards only. Offline, no permissions.",
@@ -63,6 +68,11 @@ Page {
         },
         "fa": {
             "lang": "زبان توضیحات",
+            "theme": "پوسته",
+            "themeSystem": "روشن",
+            "themeSystemHint": "ظاهر روشن معمول.",
+            "themeDark": "تیره",
+            "themeDarkHint": "ظاهر تیره که شب‌ها برای چشم راحت‌تر است.",
             "app": "برنامه",
             "simple": "ساده",
             "simpleHint": "فقط کارت‌های لایتنر. آفلاین و بدون نیاز به مجوز.",
@@ -106,6 +116,11 @@ Page {
         },
         "de": {
             "lang": "Sprache der Erklärungen",
+            "theme": "Erscheinungsbild",
+            "themeSystem": "Hell",
+            "themeSystemHint": "Das normale helle Aussehen.",
+            "themeDark": "Dunkel",
+            "themeDarkHint": "Ein dunkles Aussehen, abends angenehmer für die Augen.",
             "app": "App",
             "simple": "Einfach",
             "simpleHint": "Nur Leitner-Karteikarten. Offline, keine Berechtigungen.",
@@ -270,6 +285,44 @@ Page {
             HelpLanguageBar {
                 Layout.leftMargin: 8
                 Layout.bottomMargin: 8
+            }
+
+            // ---------- colour theme ----------
+            Label {
+                textFormat: Text.PlainText
+                Layout.leftMargin: 16
+                text: page.tr2("theme")
+                font.pixelSize: 16
+                font.bold: true
+            }
+            // checkable: false - the dot always shows the stored choice
+            RadioButton {
+                Layout.leftMargin: 8
+                checkable: false
+                text: page.tr2("themeSystem")
+                checked: !ThemePrefs.dark
+                onClicked: ThemePrefs.mode = "light"
+            }
+            HintLabel {
+                Layout.leftMargin: 56
+                Layout.rightMargin: 16
+                Layout.topMargin: -12
+                horizontalAlignment: page.hAlign
+                text: page.tr2("themeSystemHint")
+            }
+            RadioButton {
+                Layout.leftMargin: 8
+                checkable: false
+                text: page.tr2("themeDark")
+                checked: ThemePrefs.dark
+                onClicked: ThemePrefs.mode = "dark"
+            }
+            HintLabel {
+                Layout.leftMargin: 56
+                Layout.rightMargin: 16
+                Layout.topMargin: -12
+                horizontalAlignment: page.hAlign
+                text: page.tr2("themeDarkHint")
             }
 
             // ---------- app mode ----------

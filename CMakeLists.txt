@@ -15,6 +15,7 @@ qt_add_executable(appLearningBox
 
 set_source_files_properties(qml/BoxNames.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(qml/KeyboardPrefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/ThemePrefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(appLearningBox
     URI LearningBox
@@ -80,6 +81,7 @@ qt_add_qml_module(appLearningBox
         qml/DictionaryPage.qml
         qml/GermanKeys.qml
         qml/KeyboardPrefs.qml
+        qml/ThemePrefs.qml
         qml/FavoritesPage.qml
         qml/StarIcon.qml
         qml/StarButton.qml
